@@ -9,9 +9,7 @@ class Solution {
       
       for(int i = 0 ; i <= n; i++) {
         for(int j = 0; j <= d; j++) {
-            // for(int k = 0; k <= 1000; k++) {
-            //     dp[i][j][k] = -1;
-            // }
+           
             Arrays.fill(dp[i][j], -1);
         }
       }
