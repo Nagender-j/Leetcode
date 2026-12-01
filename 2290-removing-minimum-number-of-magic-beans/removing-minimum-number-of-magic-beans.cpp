@@ -7,7 +7,7 @@ public:
 
         long long  leftSum = 0;
         long long totalSum = accumulate(a.begin(), a.end(), 0LL);
-        cout<<totalSum;
+        // cout<<totalSum;
         // check for each i , if i have to make all equal to a[i];
         // take all sum before i and strip all items above a[i] in right
         long long res = totalSum;
