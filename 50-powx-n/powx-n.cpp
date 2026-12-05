@@ -16,13 +16,17 @@ public:
     }
 
     double pow(double x, long n) {
-        if(n == 0) return 1;
-        if(n == 1) return x;
-        double p = pow(x, n/2);
-        if(n %2 == 0) {
-            return p*p;
+       
+       double res = 1;
+       double powx = x;
+       while(n) {
+        if(n&1) {
+            res *= powx;
         }
+        powx *= powx;
+        n >>= 1;
+       }
 
-        return x*p*p;
+       return res;
     }
 };
