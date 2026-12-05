@@ -1,5 +1,8 @@
 class FooBar {
     private int n;
+    private ReentrantLock lock = new ReentrantLock();
+    private Condition fooPrintingCondition = lock.newCondition();
+    private Condition barPrintingCondition = lock.newCondition();
     int flag = 0;
 
     public FooBar(int n) {
@@ -9,34 +12,42 @@ class FooBar {
     public void foo(Runnable printFoo) throws InterruptedException {
         
         for (int i = 0; i < n; i++) {
-
-         synchronized(this) {
-            while(flag == 1) {
-                // bar is getting printed wait 
-                wait();
-            }
-            	// printFoo.run() outputs "foo". Do not change or remove this line.
+           try {
+            lock.lock();
+           while(flag == 1) {
+            barPrintingCondition.await();
+           } 
+        	// printFoo.run() outputs "foo". Do not change or remove this line.
         	printFoo.run();
             flag = 1;
-            notifyAll();
-         }    
-        
+            fooPrintingCondition.signalAll();
+           } catch(Exception e) {
+
+           } finally {
+            lock.unlock();
+           }
+         
         }
     }
 
     public void bar(Runnable printBar) throws InterruptedException {
         
         for (int i = 0; i < n; i++) {
-            synchronized(this) {
-                while(flag == 0) {
-                    wait();
-                }
-                 // printBar.run() outputs "bar". Do not change or remove this line.
+            try {
+            lock.lock();
+           while(flag == 0) {
+            fooPrintingCondition.await();
+           } 
+        	// printFoo.run() outputs "foo". Do not change or remove this line.
         	printBar.run();
             flag = 0;
-            notifyAll();
-            }
-           
+            barPrintingCondition.signalAll();
+           } catch(Exception e) {
+
+           } finally {
+            lock.unlock();
+           }
+         
         }
     }
 }
