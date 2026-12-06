@@ -1,4 +1,5 @@
 class BoundedBlockingQueue {
+    // semaphore based solution
     private final Semaphore producerSemaphore;
     private final Semaphore consumerSemaphore;
     private final Queue<Integer> queue;
