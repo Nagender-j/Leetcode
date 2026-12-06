@@ -48,6 +48,12 @@ class BoundedBlockingQueue {
     }
     
     public int size() {
-        return queue.size();
+        lock.lock();
+        try {
+             return queue.size();
+        } finally {
+            lock.unlock();
+        }
+       
     }
 }
