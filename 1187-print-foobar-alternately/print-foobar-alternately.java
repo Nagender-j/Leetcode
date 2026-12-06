@@ -9,11 +9,20 @@ class FooBar {
     public void foo(Runnable printFoo) throws InterruptedException {
         
         for (int i = 0; i < n; i++) {
-            while(flag == 0) {
+            synchronized(this) {
+                  while(flag == 0) {
+                wait();
             }
         	// printFoo.run() outputs "foo". Do not change or remove this line.
         	printFoo.run();
             flag = 0;
+
+            notifyAll();
+
+
+            }
+          
+
         
         }
     }
@@ -22,10 +31,18 @@ class FooBar {
         
         for (int i = 0; i < n; i++) {
             
-            while(flag == 1) {}
-            // printBar.run() outputs "bar". Do not change or remove this line.
+             synchronized(this) {
+                  while(flag == 1) {
+                wait();
+            }
+
+                        // printBar.run() outputs "bar". Do not change or remove this line.
         	printBar.run();
             flag = 1;
+
+            notifyAll();
+            }
+
         }
     }
 }
