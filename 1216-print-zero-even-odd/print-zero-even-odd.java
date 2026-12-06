@@ -1,4 +1,6 @@
 class ZeroEvenOdd {
+
+    // approach : use intrinsic lock and wait and notify all threads 
     private int n;
     volatile int turn = 0;
 
