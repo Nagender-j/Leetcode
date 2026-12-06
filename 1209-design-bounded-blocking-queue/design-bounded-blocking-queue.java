@@ -7,7 +7,7 @@ class BoundedBlockingQueue {
 
     public BoundedBlockingQueue(int capacity) {
         this.size = capacity;
-        queue = new ConcurrentLinkedDeque<>();
+        queue = new LinkedList<>();
         lock = new ReentrantLock();
         fullCondition = lock.newCondition();
         emptyCondition = lock.newCondition();
