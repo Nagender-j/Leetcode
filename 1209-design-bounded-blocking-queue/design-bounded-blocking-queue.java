@@ -1,27 +1,50 @@
 class BoundedBlockingQueue {
-    // semaphore based solution
-    private final Semaphore producerSemaphore;
-    private final Semaphore consumerSemaphore;
-    private final Queue<Integer> queue;
-    public BoundedBlockingQueue(int capacity) {
-        this.producerSemaphore = new Semaphore(capacity);
-        this.consumerSemaphore = new Semaphore(0);
-        this.queue = new ConcurrentLinkedQueue<>();
+    Queue<Integer> queue;
+    Lock lock;
+    int size;
+    Condition fullCondition ;
+    Condition emptyCondition;
 
+    public BoundedBlockingQueue(int capacity) {
+        this.size = capacity;
+        queue = new ConcurrentLinkedDeque<>();
+        lock = new ReentrantLock();
+        fullCondition = lock.newCondition();
+        emptyCondition = lock.newCondition();
     }
     
     public void enqueue(int element) throws InterruptedException {
-        producerSemaphore.acquire();
+        lock.lock();
+        try {
+        while(queue.size() == size) {
+            fullCondition.await();
+        }
+
         queue.add(element);
-        consumerSemaphore.release();
+
+        emptyCondition.signal(); // saying now it's not empty , u can consume
+
+        } finally {
+            lock.unlock();
+        }
+
+
     }
     
     public int dequeue() throws InterruptedException {
-        consumerSemaphore.acquire();
-        int take = queue.poll();
-        producerSemaphore.release();
+       lock.lock();
+        try {
+        while(queue.size() == 0) {
+            emptyCondition.await();
+        }
 
-        return take;
+        int item = queue.poll();
+
+        fullCondition.signal(); // saying now it's not full , u can consume
+        return item;
+        } finally {
+            lock.unlock();
+        }
     }
     
     public int size() {
