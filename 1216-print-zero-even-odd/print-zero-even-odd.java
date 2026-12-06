@@ -1,43 +1,44 @@
 class ZeroEvenOdd {
-    // best simple solution using semaphores
-    
     private int n;
-    private final Semaphore zero = new Semaphore(1);
-    private final Semaphore odd = new Semaphore(0);
-    private final Semaphore even = new Semaphore(0);
-    
+    // approach using blocking queues
+    private final BlockingQueue<Integer> zeroBlockingQueue = new ArrayBlockingQueue<>(1);
+    private final BlockingQueue<Integer> oddBlockingQueue = new ArrayBlockingQueue<>(1);
+    private final BlockingQueue<Integer> evenBlockingQueue = new ArrayBlockingQueue<>(1);
     public ZeroEvenOdd(int n) {
         this.n = n;
+        zeroBlockingQueue.add(1);
     }
 
     // printNumber.accept(x) outputs "x", where x is an integer.
     public void zero(IntConsumer printNumber) throws InterruptedException {
-        for(int i = 1; i <= n; i++) {
-            zero.acquire();
+        for(int i = 1; i <=n ;i++) {
+            zeroBlockingQueue.take();
             printNumber.accept(0);
-            if(i%2 == 0) {
-                even.release();
+
+            if(i%2 ==0 ) {
+                evenBlockingQueue.add(1);
             } else {
-                odd.release();
+                oddBlockingQueue.add(1);
             }
+           
         }
+
     }
 
     public void even(IntConsumer printNumber) throws InterruptedException {
-        for(int i = 2; i <= n; i+=2) {
-            even.acquire();
+        for(int i = 2; i <=n ;i+=2) {
+            evenBlockingQueue.take();
             printNumber.accept(i);
-            zero.release();
-            
+            zeroBlockingQueue.add(1);
         }
+
     }
 
     public void odd(IntConsumer printNumber) throws InterruptedException {
-        for(int i = 1; i <= n; i+=2) {
-            odd.acquire();
+         for(int i = 1; i <=n ;i+=2) {
+            oddBlockingQueue.take();
             printNumber.accept(i);
-            
-            zero.release();
+            zeroBlockingQueue.add(1);
         }
     }
 }
