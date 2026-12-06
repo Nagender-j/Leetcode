@@ -1,5 +1,7 @@
 class FizzBuzz {
     private int n;
+
+    // using semaphores
     private final Semaphore number = new Semaphore(1);
     private final Semaphore fizz = new Semaphore(0);
     private final Semaphore buzz = new Semaphore(0);
